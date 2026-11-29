@@ -18,7 +18,7 @@ export async function GET() {
   } catch {
     return NextResponse.json({ banks: localBanks, source: "local" })
   }
-  if (!response.ok || !payload.status) {
+  if (!response.ok || !payload.status || !Array.isArray(payload.data)) {
     return NextResponse.json({ banks: localBanks, source: "local" })
   }
 
