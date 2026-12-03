@@ -56,14 +56,14 @@ export function NetworkPicker({ networks, selectedNetwork, onSelect }: NetworkPi
         </DrawerTrigger>
         <DrawerContent className="mx-auto max-h-[82vh] w-full max-w-lg rounded-t-3xl border-slate-200 bg-slate-50 px-0 pb-2">
           <DrawerHeader className="border-b border-slate-200 px-5 pb-4 pt-5 text-left">
-            <DrawerTitle id="network-picker-title" className="text-lg font-bold text-slate-900">
+            <DrawerTitle className="text-lg font-bold text-slate-900">
               Choose your network
             </DrawerTitle>
             <DrawerDescription className="text-sm leading-relaxed text-slate-500">
               Select the mobile network for this purchase.
             </DrawerDescription>
           </DrawerHeader>
-          <div className="flex flex-col gap-2 overflow-y-auto px-4 pb-5 pt-3" aria-labelledby="network-picker-title">
+          <div className="flex flex-col gap-2 overflow-y-auto px-4 pb-5 pt-3">
             {networks.map((network) => {
               const isSelected = network.id === selectedNetwork
 
