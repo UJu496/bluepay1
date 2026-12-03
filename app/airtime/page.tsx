@@ -2,9 +2,11 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Phone, ChevronDown } from "lucide-react"
+import { ArrowLeft, Phone } from "lucide-react"
+import { NetworkPicker } from "@/components/network-picker"
 import { saveTransaction } from "@/lib/transactions"
 import { isValidBpcCode } from "@/lib/bpc"
+import { supportedNetworks } from "@/lib/networks"
 
 export default function AirtimePage() {
   const router = useRouter()
@@ -12,17 +14,9 @@ export default function AirtimePage() {
   const [amount, setAmount] = useState("")
   const [selectedNetwork, setSelectedNetwork] = useState("")
   const [bpcCode, setBpcCode] = useState("")
-  const [showNetworkDropdown, setShowNetworkDropdown] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [message, setMessage] = useState("")
   const [messageType, setMessageType] = useState<"success" | "error" | "">("")
-
-  const networks = [
-    { id: "mtn", name: "MTN", color: "bg-yellow-500" },
-    { id: "glo", name: "Glo", color: "bg-green-500" },
-    { id: "airtel", name: "Airtel", color: "bg-red-500" },
-    { id: "9mobile", name: "9mobile", color: "bg-green-600" },
-  ]
 
   const amounts = ["₦100", "₦200", "₦500", "₦1,000", "₦2,000", "₦5,000"]
 
@@ -45,7 +39,7 @@ export default function AirtimePage() {
     setTimeout(() => {
       setIsLoading(false)
 
-      const selectedNetworkName = networks.find((n) => n.id === selectedNetwork)?.name || ""
+      const selectedNetworkName = supportedNetworks.find((network) => network.id === selectedNetwork)?.name || ""
       const numericAmount = Number.parseInt(amount.replace(/[₦,]/g, ""))
 
       saveTransaction({
@@ -77,7 +71,7 @@ export default function AirtimePage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-white">
       {/* Loading Overlay */}
       {isLoading && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
@@ -126,42 +120,11 @@ export default function AirtimePage() {
         </div>
 
         {/* Network Selection */}
-        <div className="mb-6">
-          <label className="block text-gray-700 font-semibold mb-2">Select Network</label>
-          <div className="relative">
-            <button
-              onClick={() => setShowNetworkDropdown(!showNetworkDropdown)}
-              className="w-full p-4 border-2 rounded-xl flex items-center justify-between focus:outline-none"
-              style={{ borderColor: "#0000FF" }}
-            >
-              <span className={selectedNetwork ? "text-gray-800" : "text-gray-400"}>
-                {selectedNetwork ? networks.find((n) => n.id === selectedNetwork)?.name : "Choose network"}
-              </span>
-              <ChevronDown size={20} className="text-gray-400" />
-            </button>
-
-            {showNetworkDropdown && (
-              <div
-                className="absolute top-full left-0 right-0 mt-2 bg-white border-2 rounded-xl shadow-lg z-10"
-                style={{ borderColor: "#0000FF" }}
-              >
-                {networks.map((network) => (
-                  <button
-                    key={network.id}
-                    onClick={() => {
-                      setSelectedNetwork(network.id)
-                      setShowNetworkDropdown(false)
-                    }}
-                    className="w-full p-4 text-left hover:bg-gray-50 flex items-center gap-3 first:rounded-t-xl last:rounded-b-xl"
-                  >
-                    <div className={`w-4 h-4 rounded-full ${network.color}`}></div>
-                    <span>{network.name}</span>
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+        <NetworkPicker
+          networks={supportedNetworks}
+          selectedNetwork={selectedNetwork}
+          onSelect={setSelectedNetwork}
+        />
 
         {/* Amount Selection */}
         <div className="mb-6">
