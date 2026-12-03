@@ -2,9 +2,11 @@
 
 import { useState } from "react"
 import { useRouter } from "next/navigation"
-import { ArrowLeft, Phone, ChevronDown, Wifi } from "lucide-react"
+import { ArrowLeft, Phone, Wifi } from "lucide-react"
+import { NetworkPicker } from "@/components/network-picker"
 import { saveTransaction } from "@/lib/transactions"
 import { isValidBpcCode } from "@/lib/bpc"
+import { supportedNetworks } from "@/lib/networks"
 
 export default function DataPage() {
   const router = useRouter()
@@ -12,17 +14,9 @@ export default function DataPage() {
   const [selectedPlan, setSelectedPlan] = useState("")
   const [selectedNetwork, setSelectedNetwork] = useState("")
   const [bpcCode, setBpcCode] = useState("")
-  const [showNetworkDropdown, setShowNetworkDropdown] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
   const [message, setMessage] = useState("")
   const [messageType, setMessageType] = useState<"success" | "error" | "">("")
-
-  const networks = [
-    { id: "mtn", name: "MTN", color: "bg-yellow-500" },
-    { id: "glo", name: "Glo", color: "bg-green-500" },
-    { id: "airtel", name: "Airtel", color: "bg-red-500" },
-    { id: "9mobile", name: "9mobile", color: "bg-green-600" },
-  ]
 
   const dataPlans = [
     { id: "100mb", size: "100MB", price: "₦100", validity: "1 Day" },
@@ -53,7 +47,7 @@ export default function DataPage() {
       setIsLoading(false)
 
       const selectedPlanDetails = dataPlans.find((plan) => plan.id === selectedPlan)
-      const selectedNetworkName = networks.find((n) => n.id === selectedNetwork)?.name || ""
+      const selectedNetworkName = supportedNetworks.find((network) => network.id === selectedNetwork)?.name || ""
       const numericAmount = Number.parseInt(selectedPlanDetails?.price.replace(/[₦,]/g, "") || "0")
 
       saveTransaction({
@@ -91,7 +85,7 @@ export default function DataPage() {
   const selectedPlanDetails = dataPlans.find((plan) => plan.id === selectedPlan)
 
   return (
-    <div className="min-h-screen bg-gray-100">
+    <div className="min-h-screen bg-white">
       {/* Loading Overlay */}
       {isLoading && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
@@ -140,88 +134,54 @@ export default function DataPage() {
         </div>
 
         {/* Network Selection */}
-        <div className="mb-6">
-          <label className="block text-gray-700 font-semibold mb-2">Select Network</label>
-          <div className="relative">
-            <button
-              onClick={() => setShowNetworkDropdown(!showNetworkDropdown)}
-              className="w-full p-4 border-2 rounded-xl flex items-center justify-between focus:outline-none"
-              style={{ borderColor: "#0000FF" }}
-            >
-              <span className={selectedNetwork ? "text-gray-800" : "text-gray-400"}>
-                {selectedNetwork ? networks.find((n) => n.id === selectedNetwork)?.name : "Choose network"}
-              </span>
-              <ChevronDown size={20} className="text-gray-400" />
-            </button>
+        <NetworkPicker
+          networks={supportedNetworks}
+          selectedNetwork={selectedNetwork}
+          onSelect={setSelectedNetwork}
+        />
 
-            {showNetworkDropdown && (
-              <div
-                className="absolute top-full left-0 right-0 mt-2 bg-white border-2 rounded-xl shadow-lg z-10"
-                style={{ borderColor: "#0000FF" }}
-              >
-                {networks.map((network) => (
-                  <button
-                    key={network.id}
-                    onClick={() => {
-                      setSelectedNetwork(network.id)
-                      setShowNetworkDropdown(false)
-                    }}
-                    className="w-full p-4 text-left hover:bg-gray-50 flex items-center gap-3 first:rounded-t-xl last:rounded-b-xl"
-                  >
-                    <div className={`w-4 h-4 rounded-full ${network.color}`}></div>
-                    <span>{network.name}</span>
-                  </button>
-                ))}
+        {/* Data Plan Selection */}
+        {selectedNetwork ? (
+          <div className="mb-6">
+            <label className="mb-2 block font-semibold text-slate-700">Select Data Plan</label>
+            <div className="grid grid-cols-2 gap-3">
+              {dataPlans.map((plan) => (
+                <button
+                  key={plan.id}
+                  onClick={() => setSelectedPlan(plan.id)}
+                  className={`rounded-2xl border-2 p-4 text-left transition ${
+                    selectedPlan === plan.id ? "border-[#0000ff] bg-blue-50" : "border-slate-200 bg-white hover:border-blue-300"
+                  }`}
+                >
+                  <div className="mb-2 flex items-center gap-2">
+                    <Wifi size={16} className="text-[#0000ff]" />
+                    <span className="font-bold text-slate-900">{plan.size}</span>
+                  </div>
+                  <p className="text-sm text-slate-600">{plan.price}</p>
+                  <p className="text-xs text-slate-500">{plan.validity}</p>
+                </button>
+              ))}
+            </div>
+
+            {/* Selected Plan Summary */}
+            {selectedPlanDetails && (
+              <div className="mt-4 rounded-2xl border border-blue-100 bg-blue-50 p-4">
+                <h4 className="mb-2 font-semibold text-[#0000ff]">Selected Plan</h4>
+                <div className="flex items-center justify-between">
+                  <div>
+                    <p className="font-bold text-[#0000ff]">{selectedPlanDetails.size}</p>
+                    <p className="text-sm text-[#0000ff]">Valid for {selectedPlanDetails.validity}</p>
+                  </div>
+                  <p className="text-xl font-bold text-[#0000ff]">{selectedPlanDetails.price}</p>
+                </div>
               </div>
             )}
           </div>
-        </div>
-
-        {/* Data Plan Selection */}
-        <div className="mb-6">
-          <label className="block text-gray-700 font-semibold mb-2">Select Data Plan</label>
-          <div className="grid grid-cols-2 gap-3">
-            {dataPlans.map((plan) => (
-              <button
-                key={plan.id}
-                onClick={() => setSelectedPlan(plan.id)}
-                className={`p-4 rounded-xl border-2 text-left ${
-                  selectedPlan === plan.id ? "bg-blue-50" : "hover:border-blue-300"
-                }`}
-                style={{ borderColor: selectedPlan === plan.id ? "#0000FF" : "#d1d5db" }}
-              >
-                <div className="flex items-center gap-2 mb-2">
-                  <Wifi size={16} style={{ color: "#0000FF" }} />
-                  <span className="font-bold text-gray-800">{plan.size}</span>
-                </div>
-                <p className="text-sm text-gray-600">{plan.price}</p>
-                <p className="text-xs text-gray-500">{plan.validity}</p>
-              </button>
-            ))}
+        ) : (
+          <div className="mb-6 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-sm leading-relaxed text-slate-500">
+            Choose a network to view its available data bundles.
           </div>
-
-          {/* Selected Plan Summary */}
-          {selectedPlanDetails && (
-            <div className="mt-4 p-4 bg-blue-50 rounded-xl">
-              <h4 className="font-semibold mb-2" style={{ color: "#0000FF" }}>
-                Selected Plan
-              </h4>
-              <div className="flex justify-between items-center">
-                <div>
-                  <p className="font-bold" style={{ color: "#0000FF" }}>
-                    {selectedPlanDetails.size}
-                  </p>
-                  <p className="text-sm" style={{ color: "#0000FF" }}>
-                    Valid for {selectedPlanDetails.validity}
-                  </p>
-                </div>
-                <p className="text-xl font-bold" style={{ color: "#0000FF" }}>
-                  {selectedPlanDetails.price}
-                </p>
-              </div>
-            </div>
-          )}
-        </div>
+        )}
 
         {/* BPC Code Input */}
         <div className="mb-6">

@@ -15,7 +15,7 @@ export function FloatingWhatsappLady() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Join the BluePay Telegram group"
-      className="group fixed bottom-4 right-4 z-50 flex items-end gap-2 sm:bottom-6 sm:right-6"
+      className="group fixed bottom-4 right-4 z-40 flex items-end gap-2 sm:bottom-6 sm:right-6"
     >
       <span className="mb-2 hidden rounded-full bg-slate-950 px-3 py-2 text-xs font-semibold text-white shadow-lg transition-transform group-hover:-translate-y-1 sm:block">
         Join our Telegram group
