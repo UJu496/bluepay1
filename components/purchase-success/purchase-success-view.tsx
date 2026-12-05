@@ -55,8 +55,9 @@ export function PurchaseSuccessView({ transactionId, kind }: { transactionId: st
   const amount = transaction.amount
   const paid = parseMoney(transaction.totalAmountDebited) ?? amount
   const voucher = parseMoney(transaction.voucherUsed)
-  const shareText = buildShareText(transaction, kind, status.label, paid, voucher)
   const isSuccessful = status.key === "successful"
+  const statusLabel = isSuccessful ? "Purchase successful" : status.label
+  const shareText = buildShareText(transaction, kind, statusLabel, paid, voucher)
   const StatusIcon = isSuccessful ? Check : status.key === "pending" ? Clock3 : status.key === "failed" || status.key === "reversed" ? X : CircleAlert
   const statusColor = isSuccessful ? "text-success" : status.key === "failed" || status.key === "reversed" ? "text-destructive" : "text-muted-foreground"
 
@@ -85,45 +86,44 @@ export function PurchaseSuccessView({ transactionId, kind }: { transactionId: st
   return (
     <main className="flex min-h-dvh flex-col bg-background text-foreground">
       <TransactionHeader onBack={() => router.back()} />
-      <section className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-4 px-4 pb-5 pt-8 sm:px-6">
-        <article className="rounded-[1.5rem] bg-card px-5 pb-5 pt-0 shadow-sm sm:px-7">
-          <div className="-mt-1 flex flex-col items-center text-center">
-            <div className="-mt-2 grid size-[4.5rem] place-items-center overflow-hidden rounded-full bg-white p-2.5">
+      <section className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-1.5 px-3 pb-2 pt-1 sm:px-6">
+        <article className="rounded-2xl bg-card px-4 pb-2.5 pt-0 shadow-sm sm:px-7">
+          <div className="flex flex-col items-center text-center">
+            <div className="grid size-9 place-items-center overflow-hidden rounded-full bg-white p-1.5">
               {network ? <img src={network.logoSrc} alt={`${network.name} logo`} className="size-full object-contain" /> : <span className="text-xs font-bold text-muted-foreground">—</span>}
             </div>
-            <p className="mt-4 text-lg font-semibold">{transaction.network || "Network not recorded"}</p>
-            {kind === "data" && <p className="mt-1 text-sm text-muted-foreground">{transaction.plan || "Data plan not recorded"}{transaction.validity ? ` · ${transaction.validity}` : ""}</p>}
-            <p className="mt-5 text-4xl font-bold tracking-tight tabular-nums">{formatNaira(amount)}</p>
-            <div className={`mt-3 inline-flex items-center gap-2 text-base font-medium ${statusColor}`} role="status" aria-live="polite">
-              <span className={`grid size-7 place-items-center rounded-full ${isSuccessful ? "bg-success text-white" : "bg-muted"}`}><StatusIcon size={16} strokeWidth={2.6} /></span>
-              {status.label}
+            <p className="text-sm font-semibold">{transaction.network || "Network not recorded"}</p>
+            <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">{formatNaira(amount)}</p>
+            <div className={`mt-0.5 inline-flex items-center gap-1.5 text-xs font-medium ${statusColor}`} role="status" aria-live="polite">
+              <span className={`grid size-5 place-items-center rounded-full ${isSuccessful ? "bg-success text-white" : "bg-muted"}`}><StatusIcon size={12} strokeWidth={2.6} /></span>
+              {statusLabel}
             </div>
           </div>
 
-          {kind === "data" && <div className="mt-5 flex flex-col gap-3 border-t border-border pt-4">
+          {kind === "data" && <div className="mt-2 flex flex-col gap-1 border-t border-border pt-2">
             <SummaryRow label="Data Bundle Purchased" value={transaction.plan || "Not recorded"} />
             <SummaryRow label="Bundle Validity" value={transaction.validity || "Not recorded"} />
           </div>}
-          <div className="mt-5 flex flex-col gap-3 border-t border-border pt-4">
+          <div className="mt-1.5 flex flex-col gap-1 border-t border-border pt-2">
             <SummaryRow label="Amount" value={formatNaira(amount)} />
             {voucher !== null && voucher > 0 && <SummaryRow label="Voucher Used" value={`−${formatNaira(voucher)}`} />}
             <SummaryRow label="Amount Paid" value={formatNaira(paid)} strong />
           </div>
         </article>
 
-        <article className="rounded-[1.5rem] bg-card px-5 py-5 shadow-sm sm:px-7 sm:py-6">
-          <h2 className="mb-4 text-lg font-semibold">Transaction Details</h2>
-          <dl className="flex flex-col gap-4">
-            {transactionRows.map((row) => <div key={row.label} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-start gap-3">
-              <dt className="text-sm leading-5 text-muted-foreground">{row.label}</dt>
-              <dd className={`min-w-0 break-words text-right text-sm leading-5 text-foreground ${row.label === "Transaction Number" ? "font-mono text-xs" : "font-medium"}`}>{row.value}</dd>
+        <article className="rounded-2xl bg-card px-4 py-2.5 shadow-sm sm:px-7 sm:py-6">
+          <h2 className="mb-1.5 text-sm font-semibold">Transaction Details</h2>
+          <dl className="flex flex-col gap-1">
+            {transactionRows.map((row) => <div key={row.label} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-start gap-2">
+              <dt className="text-xs leading-4 text-muted-foreground">{row.label}</dt>
+              <dd className={`min-w-0 break-words text-right text-xs leading-4 text-foreground ${row.label === "Transaction Number" ? "font-mono" : "font-medium"}`}>{row.value}</dd>
             </div>)}
           </dl>
         </article>
         {feedback && <p role="status" aria-live="polite" className="text-center text-sm text-muted-foreground">{feedback}</p>}
-        <div className="mt-auto pt-2">
-          <button type="button" onClick={() => void shareReceipt()} className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-success px-5 py-4 text-base font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2">
-            <Share2 size={19} aria-hidden="true" /> Share Receipt
+        <div className="mt-auto pt-1">
+          <button type="button" onClick={() => void shareReceipt()} className="flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-success px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-success focus-visible:ring-offset-2">
+            <Share2 size={16} aria-hidden="true" /> Share Receipt
           </button>
         </div>
       </section>
@@ -133,7 +133,7 @@ export function PurchaseSuccessView({ transactionId, kind }: { transactionId: st
 
 function TransactionHeader({ onBack }: { onBack: () => void }) {
   const router = useRouter()
-  return <header className="bg-card px-4 py-4 shadow-sm sm:py-5">
+  return <header className="bg-card px-4 py-1.5 shadow-sm sm:py-4">
     <div className="mx-auto flex max-w-lg items-center gap-4">
       <button type="button" onClick={onBack} aria-label="Go back" className="grid size-9 shrink-0 place-items-center rounded-full text-foreground transition hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-bluepay"><ArrowLeft size={21} /></button>
       <h1 className="min-w-0 flex-1 text-lg font-medium">Transaction Details</h1>
@@ -143,7 +143,7 @@ function TransactionHeader({ onBack }: { onBack: () => void }) {
 }
 
 function SummaryRow({ label, value, strong = false }: { label: string; value: string; strong?: boolean }) {
-  return <div className="flex items-start justify-between gap-4 text-sm"><span className="text-muted-foreground">{label}</span><span className={`text-right tabular-nums ${strong ? "font-semibold text-foreground" : "font-medium text-foreground"}`}>{value}</span></div>
+  return <div className="flex items-start justify-between gap-3 text-xs leading-4"><span className="text-muted-foreground">{label}</span><span className={`text-right tabular-nums ${strong ? "font-semibold text-foreground" : "font-medium text-foreground"}`}>{value}</span></div>
 }
 
 function parseMoney(value: unknown): number | null {
