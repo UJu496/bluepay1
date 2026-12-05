@@ -44,38 +44,28 @@ export default function AirtimePage() {
       return
     }
 
-    setTimeout(() => {
-      setIsLoading(false)
+    setIsLoading(false)
 
-      const selectedNetworkName = supportedNetworks.find((network) => network.id === selectedNetwork)?.name || ""
-      const numericAmount = Number.parseInt(amount.replace(/[₦,]/g, ""))
+    const selectedNetworkName = supportedNetworks.find((network) => network.id === selectedNetwork)?.name || ""
+    const numericAmount = Number.parseInt(amount.replace(/[₦,]/g, ""))
+    const transaction = saveTransaction({
+      type: "expense",
+      category: "Airtime",
+      description: `${selectedNetworkName} Airtime`,
+      amount: numericAmount,
+      date: new Date().toISOString().split("T")[0],
+      phoneNumber,
+      network: selectedNetworkName,
+      status: "pending",
+    })
 
-      saveTransaction({
-        type: "expense",
-        category: "Airtime",
-        description: `${selectedNetworkName} Airtime`,
-        amount: numericAmount,
-        date: new Date().toISOString().split("T")[0],
-        phoneNumber,
-        network: selectedNetworkName,
-      })
+    localStorage.setItem("lastTransaction", JSON.stringify({ id: transaction.id, type: "airtime", status: transaction.status }))
 
-      const transactionData = {
-        type: "airtime",
-        phoneNumber,
-        amount,
-        network: selectedNetworkName,
-        timestamp: new Date().toISOString(),
-      }
+    const currentBalance = localStorage.getItem("userBalance") || "200000"
+    const newBalance = Number.parseInt(currentBalance) - numericAmount
+    localStorage.setItem("userBalance", newBalance.toString())
 
-      localStorage.setItem("lastTransaction", JSON.stringify(transactionData))
-
-      const currentBalance = localStorage.getItem("userBalance") || "200000"
-      const newBalance = Number.parseInt(currentBalance) - numericAmount
-      localStorage.setItem("userBalance", newBalance.toString())
-
-      router.push("/transaction-success")
-    }, 3000)
+    router.push(`/airtime/success?transactionId=${encodeURIComponent(transaction.id)}`)
   }
 
   return (

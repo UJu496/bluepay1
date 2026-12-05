@@ -51,43 +51,31 @@ export default function DataPage() {
       return
     }
 
-    setTimeout(() => {
-      setIsLoading(false)
+    setIsLoading(false)
 
-      const selectedPlanDetails = dataPlans.find((plan) => plan.id === selectedPlan)
-      const selectedNetworkName = supportedNetworks.find((network) => network.id === selectedNetwork)?.name || ""
-      const numericAmount = Number.parseInt(selectedPlanDetails?.price.replace(/[₦,]/g, "") || "0")
+    const selectedPlanDetails = dataPlans.find((plan) => plan.id === selectedPlan)
+    const selectedNetworkName = supportedNetworks.find((network) => network.id === selectedNetwork)?.name || ""
+    const numericAmount = Number.parseInt(selectedPlanDetails?.price.replace(/[₦,]/g, "") || "0")
+    const transaction = saveTransaction({
+      type: "expense",
+      category: "Data",
+      description: `${selectedNetworkName} ${selectedPlanDetails?.size} Data`,
+      amount: numericAmount,
+      date: new Date().toISOString().split("T")[0],
+      phoneNumber,
+      network: selectedNetworkName,
+      plan: selectedPlanDetails?.size,
+      validity: selectedPlanDetails?.validity,
+      status: "pending",
+    })
 
-      saveTransaction({
-        type: "expense",
-        category: "Data",
-        description: `${selectedNetworkName} ${selectedPlanDetails?.size} Data`,
-        amount: numericAmount,
-        date: new Date().toISOString().split("T")[0],
-        phoneNumber,
-        network: selectedNetworkName,
-        plan: selectedPlanDetails?.size,
-        validity: selectedPlanDetails?.validity,
-      })
+    localStorage.setItem("lastTransaction", JSON.stringify({ id: transaction.id, type: "data", status: transaction.status }))
 
-      const transactionData = {
-        type: "data",
-        phoneNumber,
-        plan: selectedPlanDetails?.size,
-        amount: selectedPlanDetails?.price,
-        network: selectedNetworkName,
-        validity: selectedPlanDetails?.validity,
-        timestamp: new Date().toISOString(),
-      }
+    const currentBalance = localStorage.getItem("userBalance") || "200000"
+    const newBalance = Number.parseInt(currentBalance) - numericAmount
+    localStorage.setItem("userBalance", newBalance.toString())
 
-      localStorage.setItem("lastTransaction", JSON.stringify(transactionData))
-
-      const currentBalance = localStorage.getItem("userBalance") || "200000"
-      const newBalance = Number.parseInt(currentBalance) - numericAmount
-      localStorage.setItem("userBalance", newBalance.toString())
-
-      router.push("/transaction-success")
-    }, 3000)
+    router.push(`/data/success?transactionId=${encodeURIComponent(transaction.id)}`)
   }
 
   const selectedPlanDetails = dataPlans.find((plan) => plan.id === selectedPlan)
