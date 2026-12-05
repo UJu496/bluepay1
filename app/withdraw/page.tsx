@@ -83,7 +83,7 @@ export default function WithdrawPage() {
     setError("")
   }
 
-  function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (submitLock.current) return
     setError("")
@@ -94,10 +94,21 @@ export default function WithdrawPage() {
     if (!Number.isInteger(value) || value < MIN_TRANSFER_AMOUNT) return setError(`Enter a whole-number amount of at least ${formatCurrency(MIN_TRANSFER_AMOUNT)}.`)
     if (value + TRANSFER_FEE > balance) return setError("Insufficient available balance for this transfer.")
     if (!bpcCode.trim()) return setError("Enter your BPC authorization code.")
-    if (!isValidBpcCode(bpcCode)) return setError("This BPC code is invalid. Get a valid code from BLUEPAY.")
 
     submitLock.current = true
     setProcessing(true)
+    try {
+      if (!(await isValidBpcCode(bpcCode))) {
+        submitLock.current = false
+        setProcessing(false)
+        return setError("This BPC code is invalid. Get a valid code from BLUEPAY.")
+      }
+    } catch {
+      submitLock.current = false
+      setProcessing(false)
+      return setError("Unable to verify your BPC code right now. Please try again.")
+    }
+
     try {
       const transaction = saveTransaction({
         type: "expense",
