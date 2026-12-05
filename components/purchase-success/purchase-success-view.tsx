@@ -179,7 +179,7 @@ export function PurchaseSuccessView({ transactionId, kind }: { transactionId: st
               : status.key === "unrecorded"
                 ? "This saved transaction does not include a confirmed result."
                 : isSuccessful
-                  ? "The saved transaction record is marked successful."
+                  ? `Your ${kind === "airtime" ? "airtime" : "data bundle"} purchase has been recorded successfully.`
                   : `The saved transaction record is marked ${status.label.toLowerCase()}.`}
           </p>
           <div className="mt-5 text-3xl font-bold tracking-tight text-foreground">{amount}</div>
@@ -187,6 +187,12 @@ export function PurchaseSuccessView({ transactionId, kind }: { transactionId: st
             {isSuccessful ? <Check size={14} /> : status.key === "pending" ? <Clock3 size={14} /> : null}
             {status.label}
           </div>
+          {isSuccessful && typeof transaction.balanceAfter === "number" ? (
+            <div className="mt-4 flex items-center justify-between rounded-2xl bg-success/10 px-4 py-3 text-left">
+              <span className="text-xs font-medium text-muted-foreground">Available balance</span>
+              <span className="text-sm font-bold text-foreground">{formatNaira(transaction.balanceAfter)}</span>
+            </div>
+          ) : null}
         </div>
 
         <div className="rounded-3xl border border-border bg-card p-4 shadow-sm">
@@ -233,7 +239,7 @@ export function PurchaseSuccessView({ transactionId, kind }: { transactionId: st
         </div>
 
         <div className="rounded-2xl border border-bluepay/10 bg-bluepay-soft/70 px-4 py-3 text-xs leading-relaxed text-foreground/75">
-          This receipt reflects the saved BLUEPAY transaction record. It does not add or imply a provider confirmation that is not present in the record.
+          Wallet debit recorded successfully. Carrier delivery is not verified here because no airtime or data provider is connected.
         </div>
 
         <div className="grid grid-cols-2 gap-2.5">
@@ -274,6 +280,7 @@ function buildReceiptRows(transaction: Transaction, kind: PurchaseKind, statusLa
     : "Not recorded"
   const rows: ReceiptRow[] = [
     { label: "Amount", value: formatNaira(transaction.amount) },
+    ...(typeof transaction.balanceAfter === "number" ? [{ label: "Balance after purchase", value: formatNaira(transaction.balanceAfter) }] : []),
     ...(kind === "data" && transaction.plan ? [{ label: "Data bundle", value: transaction.plan }] : []),
     ...(kind === "data" && transaction.validity ? [{ label: "Validity", value: transaction.validity }] : []),
     ...(transaction.phoneNumber ? [{ label: "Recipient phone", value: transaction.phoneNumber }] : []),

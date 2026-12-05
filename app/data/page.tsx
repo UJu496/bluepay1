@@ -51,30 +51,42 @@ export default function DataPage() {
       return
     }
 
-    setIsLoading(false)
-
     const selectedPlanDetails = dataPlans.find((plan) => plan.id === selectedPlan)
     const selectedNetworkName = supportedNetworks.find((network) => network.id === selectedNetwork)?.name || ""
-    const numericAmount = Number.parseInt(selectedPlanDetails?.price.replace(/[₦,]/g, "") || "0")
+    const numericAmount = Number(selectedPlanDetails?.price.replace(/[₦,]/g, "") || "0")
+    if (!selectedPlanDetails || !Number.isFinite(numericAmount) || numericAmount <= 0) {
+      setIsLoading(false)
+      setMessage("Select a valid data plan before continuing.")
+      setMessageType("error")
+      return
+    }
+
+    const currentBalance = Number(localStorage.getItem("userBalance") || "200000")
+    if (!Number.isFinite(currentBalance) || currentBalance < numericAmount) {
+      setIsLoading(false)
+      setMessage("Insufficient available balance for this purchase.")
+      setMessageType("error")
+      return
+    }
+
+    const newBalance = Number((currentBalance - numericAmount).toFixed(2))
     const transaction = saveTransaction({
       type: "expense",
       category: "Data",
-      description: `${selectedNetworkName} ${selectedPlanDetails?.size} Data`,
+      description: `${selectedNetworkName} ${selectedPlanDetails.size} Data`,
       amount: numericAmount,
+      balanceAfter: newBalance,
       date: new Date().toISOString().split("T")[0],
       phoneNumber,
       network: selectedNetworkName,
-      plan: selectedPlanDetails?.size,
-      validity: selectedPlanDetails?.validity,
-      status: "pending",
+      plan: selectedPlanDetails.size,
+      validity: selectedPlanDetails.validity,
+      status: "successful",
     })
 
-    localStorage.setItem("lastTransaction", JSON.stringify({ id: transaction.id, type: "data", status: transaction.status }))
-
-    const currentBalance = localStorage.getItem("userBalance") || "200000"
-    const newBalance = Number.parseInt(currentBalance) - numericAmount
     localStorage.setItem("userBalance", newBalance.toString())
-
+    localStorage.setItem("lastTransaction", JSON.stringify({ id: transaction.id, type: "data", status: transaction.status }))
+    setIsLoading(false)
     router.push(`/data/success?transactionId=${encodeURIComponent(transaction.id)}`)
   }
 
@@ -218,7 +230,7 @@ export default function DataPage() {
             Purchase Information
           </h3>
           <ul className="text-sm space-y-1" style={{ color: "#0000FF" }}>
-            <li>• Data will be delivered instantly</li>
+            <li>• Purchase is recorded after valid BPC verification</li>
             <li>• Valid BPC code required for purchase</li>
             <li>• Check data balance by dialing network code</li>
             <li>• 24/7 customer support available</li>
