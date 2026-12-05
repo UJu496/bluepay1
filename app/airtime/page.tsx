@@ -71,7 +71,9 @@ export default function AirtimePage() {
       date: new Date().toISOString().split("T")[0],
       phoneNumber,
       network: selectedNetworkName,
-      status: "successful",
+      paymentMethod: "Wallet",
+      totalAmountDebited: numericAmount,
+      status: "pending_verification",
     })
 
     localStorage.setItem("userBalance", newBalance.toString())

@@ -23,6 +23,7 @@ export interface Transaction {
   senderAccountNumber?: string
   senderBankName?: string
   paymentMethod?: string
+  voucherUsed?: number | string
   narration?: string
   channel?: string
   processingAt?: string
@@ -228,7 +229,8 @@ export function getTransactionStatusPresentation(status?: string) {
   if (!normalized) return { key: "unrecorded" as const, label: "Status not recorded" }
   if (normalized === "successful" || normalized === "success") return { key: "successful" as const, label: "Successful" }
   if (["pending", "pending_verification", "initiated", "awaiting_review", "processing"].includes(normalized)) {
-    return { key: "pending" as const, label: normalized.includes("verification") || normalized.includes("review") ? "Awaiting review" : "Pending" }
+    const label = normalized === "pending_verification" ? "Awaiting confirmation" : normalized === "awaiting_review" ? "Awaiting review" : "Pending"
+    return { key: "pending" as const, label }
   }
   if (normalized === "failed") return { key: "failed" as const, label: "Failed" }
   if (normalized === "reversed") return { key: "reversed" as const, label: "Reversed" }

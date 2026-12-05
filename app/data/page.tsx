@@ -81,7 +81,9 @@ export default function DataPage() {
       network: selectedNetworkName,
       plan: selectedPlanDetails.size,
       validity: selectedPlanDetails.validity,
-      status: "successful",
+      paymentMethod: "Wallet",
+      totalAmountDebited: numericAmount,
+      status: "pending_verification",
     })
 
     localStorage.setItem("userBalance", newBalance.toString())
