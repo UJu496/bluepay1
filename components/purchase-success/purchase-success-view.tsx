@@ -56,10 +56,12 @@ export function PurchaseSuccessView({ transactionId, kind }: { transactionId: st
   const paid = parseMoney(transaction.totalAmountDebited) ?? amount
   const voucher = parseMoney(transaction.voucherUsed)
   const isSuccessful = status.key === "successful"
-  const statusLabel = isSuccessful ? "Purchase successful" : status.label
+  const paymentWasDebited = transaction.paymentMethod?.toLowerCase() === "wallet" && paid > 0
+  const isPaymentSuccessful = isSuccessful || (transaction.status?.trim().toLowerCase() === "pending_verification" && paymentWasDebited)
+  const statusLabel = isPaymentSuccessful ? "SUCCESSFUL PAYMENT" : status.label
   const shareText = buildShareText(transaction, kind, statusLabel, paid, voucher)
-  const StatusIcon = isSuccessful ? Check : status.key === "pending" ? Clock3 : status.key === "failed" || status.key === "reversed" ? X : CircleAlert
-  const statusColor = isSuccessful ? "text-success" : status.key === "failed" || status.key === "reversed" ? "text-destructive" : "text-muted-foreground"
+  const StatusIcon = isPaymentSuccessful ? Check : status.key === "pending" ? Clock3 : status.key === "failed" || status.key === "reversed" ? X : CircleAlert
+  const statusColor = isPaymentSuccessful ? "text-success" : status.key === "failed" || status.key === "reversed" ? "text-destructive" : "text-muted-foreground"
 
   const shareReceipt = async () => {
     try {
@@ -87,7 +89,7 @@ export function PurchaseSuccessView({ transactionId, kind }: { transactionId: st
     <main className="flex min-h-dvh flex-col bg-background text-foreground">
       <TransactionHeader onBack={() => router.back()} />
       <section className="mx-auto flex w-full max-w-lg flex-1 flex-col gap-1.5 px-3 pb-2 pt-1 sm:px-6">
-        <article className="rounded-2xl bg-card px-4 pb-2.5 pt-0 shadow-sm sm:px-7">
+        <article className="rounded-2xl bg-card px-4 pb-2 pt-2.5 shadow-sm sm:px-7">
           <div className="flex flex-col items-center text-center">
             <div className="grid size-9 place-items-center overflow-hidden rounded-full bg-white p-1.5">
               {network ? <img src={network.logoSrc} alt={`${network.name} logo`} className="size-full object-contain" /> : <span className="text-xs font-bold text-muted-foreground">—</span>}
@@ -95,7 +97,7 @@ export function PurchaseSuccessView({ transactionId, kind }: { transactionId: st
             <p className="text-sm font-semibold">{transaction.network || "Network not recorded"}</p>
             <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">{formatNaira(amount)}</p>
             <div className={`mt-0.5 inline-flex items-center gap-1.5 text-xs font-medium ${statusColor}`} role="status" aria-live="polite">
-              <span className={`grid size-5 place-items-center rounded-full ${isSuccessful ? "bg-success text-white" : "bg-muted"}`}><StatusIcon size={12} strokeWidth={2.6} /></span>
+              <span className={`grid size-5 place-items-center rounded-full ${isPaymentSuccessful ? "bg-success text-white" : "bg-muted"}`}><StatusIcon size={12} strokeWidth={2.6} /></span>
               {statusLabel}
             </div>
           </div>
@@ -111,9 +113,9 @@ export function PurchaseSuccessView({ transactionId, kind }: { transactionId: st
           </div>
         </article>
 
-        <article className="rounded-2xl bg-card px-4 py-2.5 shadow-sm sm:px-7 sm:py-6">
+        <article className="rounded-2xl bg-card px-4 pb-2 pt-3.5 shadow-sm sm:px-7 sm:py-6">
           <h2 className="mb-1.5 text-sm font-semibold">Transaction Details</h2>
-          <dl className="flex flex-col gap-1">
+          <dl className="flex flex-col gap-0.5">
             {transactionRows.map((row) => <div key={row.label} className="grid grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] items-start gap-2">
               <dt className="text-xs leading-4 text-muted-foreground">{row.label}</dt>
               <dd className={`min-w-0 break-words text-right text-xs leading-4 text-foreground ${row.label === "Transaction Number" ? "font-mono" : "font-medium"}`}>{row.value}</dd>
