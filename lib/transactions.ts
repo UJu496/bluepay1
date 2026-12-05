@@ -4,6 +4,7 @@ export interface Transaction {
   category: string
   description: string
   amount: number
+  balanceAfter?: number
   date: string
   timestamp: string
   accountNumber?: string

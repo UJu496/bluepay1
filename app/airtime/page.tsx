@@ -44,38 +44,40 @@ export default function AirtimePage() {
       return
     }
 
-    setTimeout(() => {
+    const selectedNetworkName = supportedNetworks.find((network) => network.id === selectedNetwork)?.name || ""
+    const numericAmount = Number(amount.replace(/[₦,]/g, "").trim())
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
       setIsLoading(false)
+      setMessage("Enter a valid airtime amount greater than zero.")
+      setMessageType("error")
+      return
+    }
 
-      const selectedNetworkName = supportedNetworks.find((network) => network.id === selectedNetwork)?.name || ""
-      const numericAmount = Number.parseInt(amount.replace(/[₦,]/g, ""))
+    const currentBalance = Number(localStorage.getItem("userBalance") || "200000")
+    if (!Number.isFinite(currentBalance) || currentBalance < numericAmount) {
+      setIsLoading(false)
+      setMessage("Insufficient available balance for this purchase.")
+      setMessageType("error")
+      return
+    }
 
-      saveTransaction({
-        type: "expense",
-        category: "Airtime",
-        description: `${selectedNetworkName} Airtime`,
-        amount: numericAmount,
-        date: new Date().toISOString().split("T")[0],
-        phoneNumber,
-        network: selectedNetworkName,
-      })
+    const newBalance = Number((currentBalance - numericAmount).toFixed(2))
+    const transaction = saveTransaction({
+      type: "expense",
+      category: "Airtime",
+      description: `${selectedNetworkName} Airtime`,
+      amount: numericAmount,
+      balanceAfter: newBalance,
+      date: new Date().toISOString().split("T")[0],
+      phoneNumber,
+      network: selectedNetworkName,
+      status: "successful",
+    })
 
-      const transactionData = {
-        type: "airtime",
-        phoneNumber,
-        amount,
-        network: selectedNetworkName,
-        timestamp: new Date().toISOString(),
-      }
-
-      localStorage.setItem("lastTransaction", JSON.stringify(transactionData))
-
-      const currentBalance = localStorage.getItem("userBalance") || "200000"
-      const newBalance = Number.parseInt(currentBalance) - numericAmount
-      localStorage.setItem("userBalance", newBalance.toString())
-
-      router.push("/transaction-success")
-    }, 3000)
+    localStorage.setItem("userBalance", newBalance.toString())
+    localStorage.setItem("lastTransaction", JSON.stringify({ id: transaction.id, type: "airtime", status: transaction.status }))
+    setIsLoading(false)
+    router.push(`/airtime/success?transactionId=${encodeURIComponent(transaction.id)}`)
   }
 
   return (
@@ -203,7 +205,7 @@ export default function AirtimePage() {
             Purchase Information
           </h3>
           <ul className="text-sm space-y-1" style={{ color: "#0000FF" }}>
-            <li>• Airtime will be delivered instantly</li>
+            <li>• Purchase is recorded after valid BPC verification</li>
             <li>• Valid BPC code required for purchase</li>
             <li>• Transaction history available in profile</li>
             <li>• 24/7 customer support available</li>

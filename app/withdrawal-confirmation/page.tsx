@@ -22,9 +22,9 @@ export default function WithdrawalConfirmationPage() {
     if (!data || processing) return
     setProcessing(true)
 
-    const currentBalance = Number.parseInt(localStorage.getItem("userBalance") || String(data.balance), 10)
+    const currentBalance = Number(localStorage.getItem("userBalance") || String(data.balance))
     const shouldDebit = !data.balanceDebited && currentBalance >= data.amount
-    const nextBalance = shouldDebit ? currentBalance - data.amount : currentBalance
+    const nextBalance = shouldDebit ? Number((currentBalance - data.amount).toFixed(2)) : currentBalance
     localStorage.setItem("userBalance", String(nextBalance))
 
     const updatedData = { ...data, balance: nextBalance, balanceDebited: true, status: "successful" }

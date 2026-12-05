@@ -500,6 +500,8 @@ export function BluepayVoiceGuide() {
         ? "Voice could not play. Please follow the on-screen instructions."
         : "Ready"
 
+  if (pathname === "/airtime/success" || pathname === "/data/success") return null
+
   return (
     <div id="bluepay-voice-guide" className="fixed z-40" style={{ left: controlPosition.left, top: controlPosition.top }}>
       {isOpen && (

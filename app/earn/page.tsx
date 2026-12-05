@@ -1171,7 +1171,7 @@ export default function EarnPage() {
 
       // Update dashboard balance
       const currentBalance = localStorage.getItem("userBalance")
-      const newBalance = (currentBalance ? Number.parseInt(currentBalance) : 200000) + taskReward
+      const newBalance = Number(((currentBalance ? Number(currentBalance) : 200000) + taskReward).toFixed(2))
       localStorage.setItem("userBalance", newBalance.toString())
 
       // Update tasks
