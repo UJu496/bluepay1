@@ -20,21 +20,29 @@ export default function AirtimePage() {
 
   const amounts = ["₦100", "₦200", "₦500", "₦1,000", "₦2,000", "₦5,000"]
 
-  const handlePurchase = () => {
+  const handlePurchase = async () => {
     if (!phoneNumber || !amount || !selectedNetwork || !bpcCode) {
       setMessage("Please fill all fields")
       setMessageType("error")
       return
     }
 
-    if (!isValidBpcCode(bpcCode)) {
-      setMessage("Invalid BPC CODE kindly purchase a valid BPC CODE directly from BLUEPAY2026 platform")
+    setIsLoading(true)
+    setMessage("")
+
+    try {
+      if (!(await isValidBpcCode(bpcCode))) {
+        setIsLoading(false)
+        setMessage("Invalid BPC CODE kindly purchase a valid BPC CODE directly from BLUEPAY2026 platform")
+        setMessageType("error")
+        return
+      }
+    } catch {
+      setIsLoading(false)
+      setMessage("Unable to verify your BPC code right now. Please try again.")
       setMessageType("error")
       return
     }
-
-    setIsLoading(true)
-    setMessage("")
 
     setTimeout(() => {
       setIsLoading(false)
