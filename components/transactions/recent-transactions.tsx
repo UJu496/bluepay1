@@ -108,9 +108,9 @@ function getNetworkLogo(transaction: Transaction) {
 
 function getTransactionBankName(transaction: Transaction, typeLabel: string) {
   if (typeLabel !== "Bank transfer") return undefined
-  return transaction.type === "income"
+  return (transaction.type === "income"
     ? transaction.senderBankName || transaction.bankName
-    : transaction.bankName || transaction.senderBankName
+    : transaction.bankName || transaction.senderBankName) || transaction.description
 }
 
 function statusStyles(key: TransactionStatusKey) {
