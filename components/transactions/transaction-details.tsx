@@ -19,6 +19,8 @@ import {
   XCircle,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
+import { getBankLogoPath } from "@/components/bank-logo"
+import { getSupportedNetwork } from "@/lib/networks"
 import {
   formatTransactionCurrency,
   getTransactionById,
@@ -106,6 +108,7 @@ export function TransactionDetails({ id, returnTo }: { id: string; returnTo: str
   const StatusIcon = getStatusIcon(status.key)
   const typeLabel = getTransactionTypeLabel(transaction)
   const statusColor = getStatusColor(status.key)
+  const providerLogo = getTransactionProviderLogo(transaction, typeLabel, status.key === "successful" || status.key === "completed")
   const amountPrefix = transaction.type === "income" ? "+" : "−"
   const reference = typeof transaction.reference === "string" && transaction.reference.trim() ? transaction.reference : null
 
@@ -123,7 +126,9 @@ export function TransactionDetails({ id, returnTo }: { id: string; returnTo: str
           <div className="h-1 bg-[#0000ff]" />
           <div className="px-3 py-2.5 text-center">
             <h2 className="mb-1 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">Transaction summary</h2>
-            <div className={`mx-auto grid size-8 place-items-center rounded-xl ${statusColor.icon}`}><StatusIcon size={18} aria-hidden="true" /></div>
+            <div className={`mx-auto grid size-8 place-items-center rounded-xl ${statusColor.icon}`}>
+              {providerLogo ? <img src={providerLogo.src} alt={providerLogo.alt} className="size-5 rounded-full bg-white object-contain p-0.5" /> : <StatusIcon size={18} aria-hidden="true" />}
+            </div>
             <p className={`mt-1.5 text-[10px] font-bold uppercase tracking-[0.12em] ${statusColor.text}`}>{getStatusHeading(transaction.status, status.key)}</p>
             <p className={`mt-0.5 text-[24px] font-extrabold tracking-tight tabular-nums ${transaction.type === "income" ? "text-emerald-700" : "text-slate-950"}`}>{amountPrefix}{formatTransactionCurrency(Math.abs(transaction.amount))}</p>
             <p className="mx-auto max-w-sm truncate text-xs leading-4 text-slate-600">{transaction.description || typeLabel}</p>
@@ -190,6 +195,20 @@ function DetailRows({ rows }: { rows: Array<{ label: string; value?: string }> }
 
 function ActionButton({ icon: Icon, label, onClick, disabled = false }: { icon: LucideIcon; label: string; onClick: () => void; disabled?: boolean }) {
   return <button type="button" onClick={onClick} disabled={disabled} className="flex min-h-12 flex-col items-center justify-center gap-0.5 rounded-lg border border-slate-200 bg-white px-1 py-1.5 text-center text-xs font-semibold leading-3 text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#0000ff] disabled:cursor-not-allowed disabled:opacity-50"><Icon size={14} aria-hidden="true" />{label}</button>
+}
+
+function getTransactionProviderLogo(transaction: Transaction, typeLabel: string, successful: boolean) {
+  if (!successful) return null
+  if (typeLabel === "Bank transfer") {
+    const bankName = stringValue(transaction.bankName)
+    const src = bankName ? getBankLogoPath(bankName) : null
+    return src && bankName ? { src, alt: `${bankName} logo` } : null
+  }
+  if (/airtime|data/i.test(typeLabel)) {
+    const network = getSupportedNetwork(transaction.network)
+    return network ? { src: network.logoSrc, alt: `${network.name} logo` } : null
+  }
+  return null
 }
 
 function getStatusIcon(key: TransactionStatusKey): LucideIcon {

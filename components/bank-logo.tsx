@@ -63,7 +63,7 @@ function normalizeBankName(name: string) {
   return name.toLowerCase().replace(/[^a-z0-9]/g, "")
 }
 
-function getBankLogoPath(name: string) {
+export function getBankLogoPath(name: string) {
   const normalized = normalizeBankName(name)
   const exactMatch = bankLogoSlugs[normalized]
   if (exactMatch) return `/bank-logos/${exactMatch}.svg`
