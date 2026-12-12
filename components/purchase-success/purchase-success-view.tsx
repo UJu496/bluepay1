@@ -4,7 +4,7 @@ import { useEffect, useState } from "react"
 import { useRouter } from "next/navigation"
 import { ArrowLeft, Check, CircleAlert, Clock3, Headset, Share2, X } from "lucide-react"
 import { getTransactionById, getTransactionStatusPresentation, getTransactionTypeLabel, type Transaction } from "@/lib/transactions"
-import { supportedNetworks } from "@/lib/networks"
+import { getSupportedNetwork } from "@/lib/networks"
 
 type PurchaseKind = "airtime" | "data"
 type DetailRow = { label: string; value?: string }
@@ -47,7 +47,7 @@ export function PurchaseSuccessView({ transactionId, kind }: { transactionId: st
   }
 
   const status = getTransactionStatusPresentation(transaction.status)
-  const network = supportedNetworks.find((item) => [item.name, item.id].some((value) => value.toLowerCase().replace(/[^a-z0-9]/g, "") === (transaction.network || "").toLowerCase().replace(/[^a-z0-9]/g, "")))
+  const network = getSupportedNetwork(transaction.network)
   const dateValue = transaction.timestamp || transaction.createdAt || transaction.date
   const dateLabel = dateValue && Number.isFinite(new Date(dateValue).getTime())
     ? new Intl.DateTimeFormat("en-NG", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(dateValue))
@@ -97,7 +97,9 @@ export function PurchaseSuccessView({ transactionId, kind }: { transactionId: st
             <p className="text-sm font-semibold">{transaction.network || "Network not recorded"}</p>
             <p className="mt-1 text-2xl font-bold tracking-tight tabular-nums">{formatNaira(amount)}</p>
             <div className={`mt-0.5 inline-flex items-center gap-1.5 text-xs font-medium ${statusColor}`} role="status" aria-live="polite">
-              <span className={`grid size-5 place-items-center rounded-full ${isPaymentSuccessful ? "bg-success text-white" : "bg-muted"}`}><StatusIcon size={12} strokeWidth={2.6} /></span>
+              <span className={`grid size-5 place-items-center rounded-full ${isPaymentSuccessful ? "bg-success text-white" : "bg-muted"}`}>
+                {isPaymentSuccessful && network ? <img src={network.logoSrc} alt="" className="size-3.5 rounded-full bg-white object-contain p-0.5" /> : <StatusIcon size={12} strokeWidth={2.6} />}
+              </span>
               {statusLabel}
             </div>
           </div>
