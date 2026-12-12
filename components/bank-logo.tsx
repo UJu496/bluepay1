@@ -68,7 +68,7 @@ function getBankLogoPath(name: string) {
   const exactMatch = bankLogoSlugs[normalized]
   if (exactMatch) return `/bank-logos/${exactMatch}.svg`
 
-  const supportedAlias = Object.keys(bankLogoSlugs).find((alias) => normalized.startsWith(alias))
+  const supportedAlias = Object.keys(bankLogoSlugs).find((alias) => normalized.startsWith(alias) || normalized.includes(alias))
   return supportedAlias ? `/bank-logos/${bankLogoSlugs[supportedAlias]}.svg` : null
 }
 

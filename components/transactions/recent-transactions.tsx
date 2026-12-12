@@ -28,6 +28,8 @@ import {
   Zap,
 } from "lucide-react"
 import type { LucideIcon } from "lucide-react"
+import { BankLogo } from "@/components/bank-logo"
+import { supportedNetworks } from "@/lib/networks"
 import {
   formatTransactionCurrency,
   getTransactionStatusPresentation,
@@ -91,6 +93,24 @@ function getTransactionIcon(transaction: Transaction): LucideIcon {
   if (type.includes("wallet")) return Wallet
   if (type.includes("saving")) return TrendingDown
   return transaction.type === "income" ? ArrowDownRight : ArrowUpRight
+}
+
+function getNetworkLogo(transaction: Transaction) {
+  const candidates = [transaction.network, transaction.description.split(/\\s+/)[0]]
+    .filter((value): value is string => Boolean(value))
+    .map((value) => value.toLowerCase().replace(/[^a-z0-9]/g, ""))
+
+  return supportedNetworks.find((network) => {
+    const names = [network.id, network.name].map((value) => value.toLowerCase().replace(/[^a-z0-9]/g, ""))
+    return candidates.some((candidate) => names.includes(candidate) || names.some((name) => candidate.includes(name)))
+  })
+}
+
+function getTransactionBankName(transaction: Transaction, typeLabel: string) {
+  if (typeLabel !== "Bank transfer") return undefined
+  return (transaction.type === "income"
+    ? transaction.senderBankName || transaction.bankName
+    : transaction.bankName || transaction.senderBankName) || transaction.description
 }
 
 function statusStyles(key: TransactionStatusKey) {
@@ -383,6 +403,8 @@ export function RecentTransactions({ initialFilters }: { initialFilters: Partial
               const status = getTransactionStatusPresentation(transaction.status)
               const Icon = getTransactionIcon(transaction)
               const typeLabel = getTransactionTypeLabel(transaction)
+              const bankName = getTransactionBankName(transaction, typeLabel)
+              const network = typeLabel.toLowerCase().includes("airtime") || typeLabel.toLowerCase().includes("data") ? getNetworkLogo(transaction) : undefined
               const recipient = transaction.recipientName || transaction.senderName || transaction.phoneNumber || (typeLabel === "Bank transfer" ? transaction.userName : undefined)
               const returnTo = buildTransactionUrl(filters)
               const detailsHref = `/transactions/${encodeURIComponent(transaction.id)}?returnTo=${encodeURIComponent(returnTo)}`
@@ -392,7 +414,9 @@ export function RecentTransactions({ initialFilters }: { initialFilters: Partial
               return (
                 <li key={transaction.id}>
                   <Link href={detailsHref} onClick={() => sessionStorage.setItem("bluepay:transaction-list-scroll", String(window.scrollY))} aria-label={`Open ${typeLabel} transaction ${transaction.description || transaction.category || transaction.id}, ${formatTransactionCurrency(transaction.amount)}, status ${status.label}`} className="group grid grid-cols-[2.5rem_minmax(0,1fr)_auto] items-center gap-2.5 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-[0_2px_8px_rgba(15,23,42,0.035)] transition hover:border-blue-200 hover:shadow-[0_8px_20px_rgba(15,23,42,0.07)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0000ff]">
-                    <span className={`grid size-10 place-items-center rounded-xl ${transaction.type === "income" ? "bg-emerald-50 text-emerald-700" : "bg-blue-50 text-[#0000ff]"}`}><Icon size={19} aria-hidden="true" /></span>
+                    <span aria-hidden="true" className={`grid size-10 place-items-center rounded-xl ${bankName || network ? "border border-slate-100 bg-white" : transaction.type === "income" ? "bg-emerald-50 text-emerald-700" : "bg-blue-50 text-[#0000ff]"}`}>
+                      {bankName ? <BankLogo bank={{ name: bankName }} size="md" /> : network ? <img src={network.logoSrc} alt="" className="size-8 object-contain" /> : <Icon size={19} />}
+                    </span>
                     <span className="min-w-0">
                       <span className="block truncate text-[13px] font-semibold leading-5 text-slate-900">{transaction.description || typeLabel}</span>
                       <span className="mt-0.5 flex min-w-0 items-center gap-1.5 text-[10px] text-slate-500">
