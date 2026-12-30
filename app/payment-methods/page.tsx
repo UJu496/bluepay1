@@ -135,7 +135,7 @@ export default function PaymentMethodsPage() {
   ])
 
   const [savedBanks, setSavedBanks] = useState([
-    { id: 1, name: "Sterling Bank", accountNumber: "0150934472", accountName: "CH.. MA..", isDefault: true },
+    { id: 1, name: "Jaiz Bank plc", accountNumber: "0032511002", accountName: "Chukwu Maxwell", isDefault: true },
   ])
 
   const [newCard, setNewCard] = useState({
